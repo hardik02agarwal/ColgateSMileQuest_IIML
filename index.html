@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Colgate SmileQuest – Gamified Leaderboard & Night Brushing Streak</title>
+  <meta name="description" content="Colgate SmileQuest: a campus-wide night brushing challenge with streak tracking, leaderboards, rewards, recognition, dental camp booking, and KPI dashboard." />
+  <meta property="og:title" content="Colgate SmileQuest – Gamified Leaderboard" />
+  <meta property="og:description" content="Join the 90‑day night brushing streak, climb the leaderboard, and win Colgate goodies!" />
+  <meta name="theme-color" content="#e21b22" />
+  <style>
+    :root{
+      --brand:#e21b22;         /* Colgate red */
+      --brand-700:#c01319;
+      --ink:#101113;
+      --muted:#5c616b;
+      --bg:#f7f7f9;
+      --card:#ffffff;
+      --success:#1ea97c;
+      --warning:#f59e0b;
+      --info:#2563eb;
+      --ring: 0 0 0 3px rgba(226,27,34,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;line-height:1.45}
+    a{color:var(--info);text-decoration:none}
+    a:focus,button:focus,input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--ring)}
+    header{
+      position:sticky;top:0;z-index:50;background:linear-gradient(90deg,var(--brand),#ff4450);
+      color:#fff;border-bottom:1px solid rgba(255,255,255,.15)
+    }
+    .nav{
+      max-width:1200px;margin:auto;display:flex;align-items:center;gap:18px;padding:14px 18px;
+    }
+    .logo{
+      display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px
+    }
+    .logo-badge{
+      width:38px;height:38px;border-radius:12px;background:#fff;color:var(--brand);
+      display:grid;place-items:center;font-weight:900
+    }
+    .nav-actions{margin-left:auto;display:flex;gap:10px}
+    .btn{
+      appearance:none;border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;
+      display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--brand);
+    }
+    .btn.primary{background:#111827;color:#fff}
+    .btn.ghost{background:transparent;color:#fff;border:1px dashed rgba(255,255,255,.6)}
+    main{max-width:1200px;margin:24px auto;padding:0 18px 60px}
+    .hero{
+      display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch;margin-bottom:22px
+    }
+    .card{
+      background:var(--card);border:1px solid #e9e9ef;border-radius:var(--radius);padding:16px;box-shadow:0 8px 30px rgba(20,20,20,.06)
+    }
+    .card h2{margin:0 0 8px 0;font-size:22px}
+    .card p{margin:6px 0;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #eee;border-radius:999px;padding:6px 10px;margin:3px 6px 3px 0}
+    .grid{display:grid;gap:18px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    .kpi{display:flex;align-items:center;justify-content:space-between}
+    .kpi .value{font-size:28px;font-weight:900}
+    .kpi .label{color:var(--muted);font-size:13px}
+    .progress-wrap{background:#f0f1f5;border-radius:12px;height:10px;overflow:hidden}
+    .progress{height:100%;background:linear-gradient(90deg,var(--brand),#ff6a75)}
+    .tag{display:inline-block;background:rgba(226,27,34,.08);color:var(--brand);padding:4px 10px;font-weight:700;border-radius:999px;font-size:12px}
+    .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #ececf2}
+    .row:last-child{border-bottom:none}
+    .streak-circle{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;
+      background:conic-gradient(var(--brand) var(--deg,0deg), #e9e9ef 0);
+      margin:auto;border:6px solid #fff;box-shadow:0 6px 22px rgba(0,0,0,.08)
+    }
+    .streak-inner{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--brand);font-weight:900}
+    .notice{background:#fff7ed;border:1px solid #ffedd5;color:#92400e;padding:10px;border-radius:12px;font-size:13px}
+    .leaderboard .row{gap:14px}
+    .leaderboard .name{font-weight:800}
+    .leaderboard .score{font-weight:900}
+    .switcher{display:flex;gap:8px;background:#f3f4f6;border-radius:10px;padding:6px;align-items:center;width:max-content}
+    .switcher button{border:none;background:transparent;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    .switcher button.active{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #eee}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:18px}
+    .modal .dialog{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:16px}
+    .modal.open{display:grid}
+    .foot{
+      margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;color:var(--muted)
+    }
+    .qr{display:inline-flex;align-items:center;gap:8px}
+    .sr-only{position:absolute;left:-9999px}
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .grid.cols-3{grid-template-columns:1fr 1fr}
+      .grid.cols-4{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:640px){
+      .grid.cols-3,.grid.cols-4{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<header role="banner" aria-label="Top Navigation">
+  <div class="nav">
+    <div class="logo" aria-label="Colgate SmileQuest">
+      <div class="logo-badge" aria-hidden="true">😊</div>
+      <div>
+        <div style="font-size:15px;opacity:.9;letter-spacing:.4px">Colgate</div>
+        <div style="font-size:18px">SmileQuest</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn ghost" id="btn-join">Join Streak Challenge</button>
+      <button class="btn primary" id="btn-book">Book Dental Camp</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO: Problem & Solution Snapshot -->
+  <section class="hero" aria-labelledby="overviewTitle">
+    <div class="card">
+      <h2 id="overviewTitle">Problem Insight → Solution</h2>
+      <p><strong>40%</strong> of respondents admitted skipping night brushing due to laziness or distractions.</p>
+      <div class="notice" role="note">Proposed Solution: <strong>SmileQuest</strong> – a personal tracker with a <strong>gamified leaderboard</strong> that makes night brushing exciting and rewarding.</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">
+        <span class="pill">Easy access: in-app + QR at hotspots</span>
+        <span class="pill">Habit tracking: daily streaks & levels</span>
+        <span class="pill">Rewards & incentives: coupons & goodies</span>
+        <span class="pill">Recognition: Hall of Smiles shoutouts</span>
+        <span class="pill">Community Wars: Sections & Hostels</span>
+        <span class="pill">Privacy: Selfies never shown publicly</span>
+      </div>
+    </div>
+    <div class="card" aria-labelledby="kpiTitle">
+      <h2 id="kpiTitle">Key Performance Indicators</h2>
+      <div class="grid cols-3">
+        <div class="kpi card" style="padding:12px">
+          <div>
+            <div class="label">Increase in Night Brushers</div>
+            <div class="value" data-counter="72">0%</div>
+          </div>
+          <span class="tag">vs. baseline</span>
+        </div>
+        <div class="kpi card" style="padding:12px">
+          <div>
+            <div class="label">Streak Participation Rate</div>
+            <div class="value" data-counter="63">0%</div>
+          </div>
+          <span class="tag">first 6–8 weeks</span>
+        </div>
+        <div class="kpi card" style="padding:12px">
+          <div>
+            <div class="label">Dental Camp Footfall</div>
+            <div class="value" data-counter="3.2">0×</div>
+          </div>
+          <span class="tag">multiplier</span>
+        </div>
+      </div>
+      <p style="margin-top:8px" aria-live="polite"><strong>69%</strong> students are interested in newsletters & participating in SmileQuest.</p>
+    </div>
+  </section>
+
+  <!-- TRACKER + LEADERBOARD -->
+  <section class="grid cols-3">
+    <div class="card" aria-labelledby="streakTitle">
+      <h2 id="streakTitle">My Night‑Brushing Streak</h2>
+      <div class="streak-circle" id="streakCircle" style="--deg:0deg" aria-hidden="true">
+        <div class="streak-inner"><span id="streakDays" style="font-size:28px">0</span><span style="font-size:12px">days</span></div>
+      </div>
+      <div style="text-align:center;margin:12px 0">
+        <button class="btn" id="btn-checkin" aria-describedby="checkinNote">Check‑in for Today</button>
+      </div>
+      <p id="checkinNote" class="notice" style="margin-top:10px">Upload your live selfie while brushing (optional, private to you and stored only in your browser). Selfies are <strong>never</strong> visible to others.</p>
+      <div class="grid cols-2" style="margin-top:10px">
+        <div class="card" style="padding:10px">
+          <div class="label">Current Level</div>
+          <div class="value" id="levelValue">Bronze</div>
+          <div class="progress-wrap" aria-label="Level progress">
+            <div id="levelProgress" class="progress" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:10px">
+          <div class="label">Reward Progress (towards 90 days)</div>
+          <div class="progress-wrap" aria-label="Reward progress">
+            <div id="rewardProgress" class="progress" style="width:0%"></div>
+          </div>
+          <p class="label" style="margin-top:6px">
+            30d: Sachets • 60d: Coupons • 90d: Colgate Goodies
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card leaderboard" aria-labelledby="hallTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2 id="hallTitle">Hall of Smiles</h2>
+        <span class="tag">Top Streakers</span>
+      </div>
+      <div id="leaderRows">
+        <!-- rows injected by JS -->
+      </div>
+    </div>
+
+    <div class="card" aria-labelledby="communityTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2 id="communityTitle">Community Wars</h2>
+        <div class="switcher" role="tablist" aria-label="Community Switcher">
+          <button role="tab" aria-selected="true" id="tab-sections" class="active">Sections</button>
+          <button role="tab" aria-selected="false" id="tab-hostels">Hostels</button>
+        </div>
+      </div>
+      <div id="communityRows" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- ACTIONS -->
+  <section class="grid cols-2" style="margin-top:18px">
+    <div class="card" aria-labelledby="bookTitle">
+      <h2 id="bookTitle">Book Your Dental Check‑up</h2>
+      <p>Next camp on campus • Limited slots • Average visit time: 10–12 minutes.</p>
+      <button class="btn primary" id="btn-book-cta">Book a Slot</button>
+      <p class="label" style="margin-top:8px">You’ll receive a calendar invite + reminder.</p>
+    </div>
+    <div class="card" aria-labelledby="learnTitle">
+      <h2 id="learnTitle">Skill Workshops & Product Know‑how</h2>
+      <p>Monthly sessions (online + offline) to learn dental hygiene best practices and product applications across settings. Helps you explain benefits to peers and family.</p>
+      <div>
+        <span class="pill">New tech & techniques</span>
+        <span class="pill">Product applications</span>
+        <span class="pill">Q&A with experts</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER / QR -->
+  <section class="grid cols-3" style="margin-top:18px">
+    <div class="card">
+      <h2>Newsletter & Updates</h2>
+      <form id="newsletterForm" aria-label="Subscribe to newsletter">
+        <label for="email" class="label">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@iiml.ac.in" required
+               style="width:100%;margin:6px 0 8px;padding:10px;border-radius:10px;border:1px solid #dcdde4" />
+        <button class="btn">Subscribe</button>
+      </form>
+      <p class="label">Get weekly leaderboard highlights & tips.</p>
+    </div>
+    <div class="card">
+      <h2>Access Anywhere</h2>
+      <p>Open this page from QR codes placed at campus hotspots (hostels, mess, library).</p>
+      <div class="qr">
+        <div aria-hidden="true" style="width:82px;height:82px;border-radius:10px;border:1px solid #eee;display:grid;place-items:center;background:
+          repeating-linear-gradient(45deg,#111 0,#111 6px,#fff 6px,#fff 12px);">
+          <span class="sr-only">QR code placeholder</span>
+        </div>
+        <div>
+          <div class="label">Scan & Join Streak</div>
+          <small class="label">This is a placeholder QR until the page is published.</small>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Impact & Scalability</h2>
+      <p>Built as a lightweight, <strong>static</strong> web app. Works offline after first load. Easy to scale across campuses and communities.</p>
+      <ul style="margin:0 0 0 16px;color:var(--muted)">
+        <li>One‑click deploy to GitHub Pages / Netlify</li>
+        <li>LocalStorage for privacy‑preserving streaks</li>
+        <li>Modular JSON data for leaderboards</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>© <span id="year"></span> SmileQuest – Built for campus engagement</div>
+    <div>Feedback? <a href="#" aria-disabled="true">Coming soon</a></div>
+  </div>
+</main>
+
+<!-- BOOKING MODAL -->
+<div class="modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" aria-hidden="true">
+  <div class="dialog">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h3 id="bookingTitle" style="margin:0">Book Dental Camp Slot</h3>
+      <button class="btn" id="closeBook" aria-label="Close booking dialog">Close</button>
+    </div>
+    <form id="bookForm" style="margin-top:10px">
+      <label class="label" for="name">Full Name</label>
+      <input id="name" name="name" required placeholder="Your name" style="width:100%;padding:10px;border-radius:10px;border:1px solid #dcdde4" />
+      <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:8px">
+        <div>
+          <label class="label" for="section">Section</label>
+          <select id="section" name="section" style="width:100%;padding:10px;border-radius:10px;border:1px solid #dcdde4">
+            <option>Section A</option><option>Section B</option><option>Section C</option>
+            <option>Section D</option><option>Section E</option><option>Section F</option>
+            <option>Section G</option><option>Section H</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="slot">Preferred Slot</label>
+          <input id="slot" name="slot" type="datetime-local" required style="width:100%;padding:10px;border-radius:10px;border:1px solid #dcdde4" />
+        </div>
+      </div>
+      <button class="btn primary" style="margin-top:12px">Confirm Booking</button>
+      <p id="bookMsg" class="label" style="margin-top:8px"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+// ---------- Utilities
+const $ = (q) => document.querySelector(q);
+const $$ = (q) => Array.from(document.querySelectorAll(q));
+const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+
+// ---------- Demo Data
+const topStreakers = [
+  {name:"Aarav", streak: 78, color:"#e11d48"},
+  {name:"Kiara", streak: 72, color:"#0ea5e9"},
+  {name:"Vivaan", streak: 69, color:"#10b981"},
+  {name:"Ananya", streak: 64, color:"#f59e0b"},
+  {name:"Rohan", streak: 60, color:"#8b5cf6"},
+  {name:"Zara", streak: 57, color:"#ef4444"}
+];
+
+const sections = [
+  {group:"Section A", avg:82},
+  {group:"Section B", avg:78},
+  {group:"Section C", avg:75},
+  {group:"Section D", avg:71},
+  {group:"Section E", avg:68},
+  {group:"Section F", avg:66},
+  {group:"Section G", avg:64},
+  {group:"Section H", avg:61},
+];
+
+const hostels = [
+  {group:"Dorm 1", avg:77},
+  {group:"Dorm 2", avg:74},
+  {group:"Dorm 3", avg:72},
+  {group:"Dorm 4", avg:70},
+  {group:"Dorm 5", avg:68},
+];
+
+// ---------- KPI Counters
+function animateCounters(){
+  $$(".kpi .value").forEach(el=>{
+    const target = parseFloat(el.dataset.counter);
+    const isMultiplier = el.textContent.includes("×");
+    const suffix = isMultiplier ? "×" : "%";
+    let n=0; const step = target/40;
+    const t = setInterval(()=>{
+      n += step;
+      if(n>=target){n=target; clearInterval(t); }
+      el.textContent = (isMultiplier ? n.toFixed(1) : Math.round(n)) + suffix;
+    }, 18);
+  })
+}
+
+// ---------- Leaderboard Render
+function renderLeaderboard(){
+  const rows = $("#leaderRows");
+  rows.innerHTML = "";
+  topStreakers.slice(0,6).forEach((p,i)=>{
+    const rank = i+1;
+    const div = document.createElement("div");
+    div.className="row";
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="avatar" style="background:${p.color}">${p.name[0]}</div>
+        <div>
+          <div class="name">${rank}. ${p.name}</div>
+          <div class="label">Streak</div>
+        </div>
+      </div>
+      <div class="score">${p.streak} days 🏅</div>`;
+    rows.appendChild(div);
+  });
+}
+
+// ---------- Community Wars
+let communityMode = "sections";
+function renderCommunity(){
+  const src = communityMode==="sections" ? sections : hostels;
+  const wrap = $("#communityRows");
+  wrap.innerHTML="";
+  src.forEach((g,i)=>{
+    const div = document.createElement("div");
+    div.className = "row";
+    const pct = clamp(g.avg,0,100);
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="tag">${i+1}</div>
+        <div style="min-width:120px">${g.group}</div>
+        <div class="progress-wrap" style="width:180px"><div class="progress" style="width:${pct}%"></div></div>
+      </div>
+      <div class="score">${pct}% avg score</div>`;
+    wrap.appendChild(div);
+  });
+}
+
+// ---------- Streak Tracker (private, local to browser)
+const STORAGE_KEY = "smilequest_streak";
+const LEVELS = [
+  {name:"Bronze", from:0, to:29},
+  {name:"Silver", from:30, to:59},
+  {name:"Gold", from:60, to:89},
+  {name:"Diamond", from:90, to:999},
+];
+
+function getStreakData(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {days:0, lastCheckin:null}; }
+  catch(_){ return {days:0, lastCheckin:null}; }
+}
+function setStreakData(d){ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+function sameDay(a,b){
+  if(!a || !b) return false;
+  const A=new Date(a), B=new Date(b);
+  return A.getFullYear()===B.getFullYear() && A.getMonth()===B.getMonth() && A.getDate()===B.getDate();
+}
+function yesterday(a,b){
+  if(!a || !b) return false;
+  const A=new Date(a), B=new Date(b);
+  const one=24*60*60*1000;
+  const diff = Math.floor((A - B)/one);
+  return diff===1; // A is one day after B
+}
+function renderStreak(){
+  const data = getStreakData();
+  const days = data.days || 0;
+  $("#streakDays").textContent = days;
+  const pct = clamp(days/90*100, 0, 100);
+  const deg = pct/100 * 360;
+  $("#streakCircle").style.setProperty("--deg", deg+"deg");
+  // Level
+  const level = LEVELS.find(l => days>=l.from && days<=l.to) || LEVELS[0];
+  $("#levelValue").textContent = level.name;
+  const withinLevel = clamp(((days - level.from) / (level.to - level.from + 1))*100, 0, 100);
+  $("#levelProgress").style.width = withinLevel + "%";
+  $("#rewardProgress").style.width = pct + "%";
+  // Button state
+  const now = new Date();
+  const canCheck = !sameDay(now, data.lastCheckin);
+  $("#btn-checkin").disabled = !canCheck;
+  $("#btn-checkin").textContent = canCheck ? "Check‑in for Today" : "Already checked in ✓";
+}
+function doCheckin(){
+  const data = getStreakData();
+  const now = new Date();
+  if(data.lastCheckin && !sameDay(now, data.lastCheckin)){
+    // If yesterday was checked in, increment; if gap >1 day, reset to 1
+    if(yesterday(now, new Date(data.lastCheckin))) data.days = (data.days||0) + 1;
+    else data.days = 1;
+  }else if(!data.lastCheckin){
+    data.days = 1;
+  }
+  data.lastCheckin = now.toISOString();
+  setStreakData(data);
+  renderStreak();
+}
+
+// ---------- Newsletter
+function handleNewsletter(e){
+  e.preventDefault();
+  const email = $("#email").value.trim();
+  $("#email").setAttribute("disabled","true");
+  e.submitter.setAttribute("disabled","true");
+  e.submitter.textContent = "Subscribed ✓";
+  alert("Thanks! You’ll get weekly highlights at " + email + ".");
+}
+
+// ---------- Booking
+function openBooking(){ $("#bookingModal").classList.add("open"); $("#name").focus(); }
+function closeBooking(){ $("#bookingModal").classList.remove("open"); }
+function handleBooking(e){
+  e.preventDefault();
+  $("#bookMsg").textContent = "Booked! You’ll receive a calendar invite and reminder shortly.";
+  setTimeout(closeBooking, 900);
+}
+
+// ---------- Tabs
+$("#tab-sections").addEventListener("click", ()=>{
+  communityMode="sections";
+  $("#tab-sections").classList.add("active");
+  $("#tab-hostels").classList.remove("active");
+  $("#tab-sections").setAttribute("aria-selected","true");
+  $("#tab-hostels").setAttribute("aria-selected","false");
+  renderCommunity();
+});
+$("#tab-hostels").addEventListener("click", ()=>{
+  communityMode="hostels";
+  $("#tab-hostels").classList.add("active");
+  $("#tab-sections").classList.remove("active");
+  $("#tab-hostels").setAttribute("aria-selected","true");
+  $("#tab-sections").setAttribute("aria-selected","false");
+  renderCommunity();
+});
+
+// ---------- Event wiring
+$("#btn-checkin").addEventListener("click", doCheckin);
+$("#newsletterForm").addEventListener("submit", handleNewsletter);
+$("#btn-book").addEventListener("click", openBooking);
+$("#btn-book-cta").addEventListener("click", openBooking);
+$("#closeBook").addEventListener("click", closeBooking);
+$("#bookForm").addEventListener("submit", handleBooking);
+$("#btn-join").addEventListener("click", ()=>{
+  window.scrollTo({top: document.querySelector("#streakTitle").offsetTop-80, behavior:"smooth"});
+  $("#btn-checkin").focus();
+});
+
+// ---------- Init
+renderLeaderboard();
+renderCommunity();
+renderStreak();
+animateCounters();
+$("#year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
